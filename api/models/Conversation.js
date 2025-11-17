@@ -102,6 +102,14 @@ module.exports = {
       logger.info(`retentionMode: ${JSON.stringify(req?.config?.interfaceConfig?.retentionMode)}`);
       logger.info(`Condition: ${JSON.stringify(req?.config?.interfaceConfig?.retentionMode === RetentionMode.ALL)}`);
       logger.info(`interfaceConfig: ${JSON.stringify(req?.config?.interfaceConfig)}`);
+
+      // Set isTemporary based on request
+      if (req?.body?.isTemporary) {
+        update.isTemporary = true;
+      } else {
+        update.isTemporary = false;
+      }
+
       if (
         req?.body?.isTemporary ||
         req?.config?.interfaceConfig.retentionMode === RetentionMode.ALL
