@@ -54,12 +54,18 @@ async function saveMessage(req, params, metadata) {
       user: req.user.id,
       messageId: params.newMessageId || params.messageId,
     };
+    // Extra debug logging for RetentionMode
+    logger.info('librechat-data-provider path:', require.resolve('librechat-data-provider'));
+    logger.info('RetentionMode object:', RetentionMode, typeof RetentionMode);
+    logger.info('RetentionMode.ALL value:', RetentionMode.ALL, typeof RetentionMode.ALL);
     logger.info('retentionMode:', req?.config?.interfaceConfig?.retentionMode);
     logger.info('RetentionMode.ALL:', RetentionMode.ALL);
     logger.info(
       'Condition:',
       req?.config?.interfaceConfig?.retentionMode === RetentionMode.ALL,
     );
+    logger.info('req.config:', req.config);
+    logger.info('interfaceConfig:', req?.config?.interfaceConfig);
 
     if (
       req?.body?.isTemporary ||
