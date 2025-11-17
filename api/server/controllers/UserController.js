@@ -288,65 +288,65 @@ const deleteUserController = async (req, res) => {
 
   try {
     const msgDeleteRes = await deleteMessages({ user: user.id });
-    logger.info('[deleteUserController] deleteMessages result:', msgDeleteRes);
+    logger.info(`[deleteUserController] deleteMessages result: ${JSON.stringify(msgDeleteRes)}`);
 
     const sessionDeleteRes = await deleteAllUserSessions({ userId: user.id });
-    logger.info('[deleteUserController] deleteAllUserSessions result:', sessionDeleteRes);
+    logger.info(`[deleteUserController] deleteAllUserSessions result: ${JSON.stringify(sessionDeleteRes)}`);
 
     const txnDeleteRes = await Transaction.deleteMany({ user: user.id });
-    logger.info('[deleteUserController] Transaction.deleteMany result:', txnDeleteRes);
+    logger.info(`[deleteUserController] Transaction.deleteMany result: ${JSON.stringify(txnDeleteRes)}`);
 
     const keyDeleteRes = await deleteUserKey({ userId: user.id, all: true });
-    logger.info('[deleteUserController] deleteUserKey result:', keyDeleteRes);
+    logger.info(`[deleteUserController] deleteUserKey result: ${JSON.stringify(keyDeleteRes)}`);
 
     const balanceDeleteRes = await Balance.deleteMany({ user: user._id });
-    logger.info('[deleteUserController] Balance.deleteMany result:', balanceDeleteRes);
+    logger.info(`[deleteUserController] Balance.deleteMany result: ${JSON.stringify(balanceDeleteRes)}`);
 
     const presetDeleteRes = await deletePresets(user.id);
-    logger.info('[deleteUserController] deletePresets result:', presetDeleteRes);
+    logger.info(`[deleteUserController] deletePresets result: ${JSON.stringify(presetDeleteRes)}`);
 
     try {
       const convoDeleteRes = await deleteConvos(user.id);
-      logger.info('[deleteUserController] deleteConvos result:', convoDeleteRes);
+      logger.info(`[deleteUserController] deleteConvos result: ${JSON.stringify(convoDeleteRes)}`);
     } catch (error) {
-      logger.error('[deleteUserController] Error deleting user convos, likely no convos', error);
+      logger.error(`[deleteUserController] Error deleting user convos, likely no convos: ${error && error.stack ? error.stack : error}`);
     }
 
     const pluginAuthDeleteRes = await deleteUserPluginAuth(user.id, null, true);
-    logger.info('[deleteUserController] deleteUserPluginAuth result:', pluginAuthDeleteRes);
+    logger.info(`[deleteUserController] deleteUserPluginAuth result: ${JSON.stringify(pluginAuthDeleteRes)}`);
 
     const userDeleteRes = await deleteUserById(user.id);
-    logger.info('[deleteUserController] deleteUserById result:', userDeleteRes);
+    logger.info(`[deleteUserController] deleteUserById result: ${JSON.stringify(userDeleteRes)}`);
 
     const sharedLinksDeleteRes = await deleteAllSharedLinks(user.id);
-    logger.info('[deleteUserController] deleteAllSharedLinks result:', sharedLinksDeleteRes);
+    logger.info(`[deleteUserController] deleteAllSharedLinks result: ${JSON.stringify(sharedLinksDeleteRes)}`);
 
     const userFilesDeleteRes = await deleteUserFiles(req);
-    logger.info('[deleteUserController] deleteUserFiles result:', userFilesDeleteRes);
+    logger.info(`[deleteUserController] deleteUserFiles result: ${JSON.stringify(userFilesDeleteRes)}`);
 
     const orphanedFilesDeleteRes = await deleteFiles(null, user.id);
-    logger.info('[deleteUserController] deleteFiles (orphaned) result:', orphanedFilesDeleteRes);
+    logger.info(`[deleteUserController] deleteFiles (orphaned) result: ${JSON.stringify(orphanedFilesDeleteRes)}`);
 
     const toolCallsDeleteRes = await deleteToolCalls(user.id);
-    logger.info('[deleteUserController] deleteToolCalls result:', toolCallsDeleteRes);
+    logger.info(`[deleteUserController] deleteToolCalls result: ${JSON.stringify(toolCallsDeleteRes)}`);
 
     const agentsDeleteRes = await deleteUserAgents(user.id);
-    logger.info('[deleteUserController] deleteUserAgents result:', agentsDeleteRes);
+    logger.info(`[deleteUserController] deleteUserAgents result: ${JSON.stringify(agentsDeleteRes)}`);
 
     const assistantDeleteRes = await Assistant.deleteMany({ user: user.id });
-    logger.info('[deleteUserController] Assistant.deleteMany result:', assistantDeleteRes);
+    logger.info(`[deleteUserController] Assistant.deleteMany result: ${JSON.stringify(assistantDeleteRes)}`);
 
     const tagDeleteRes = await ConversationTag.deleteMany({ user: user.id });
-    logger.info('[deleteUserController] ConversationTag.deleteMany result:', tagDeleteRes);
+    logger.info(`[deleteUserController] ConversationTag.deleteMany result: ${JSON.stringify(tagDeleteRes)}`);
 
     const memoryDeleteRes = await MemoryEntry.deleteMany({ userId: user.id });
-    logger.info('[deleteUserController] MemoryEntry.deleteMany result:', memoryDeleteRes);
+    logger.info(`[deleteUserController] MemoryEntry.deleteMany result: ${JSON.stringify(memoryDeleteRes)}`);
 
     const promptsDeleteRes = await deleteUserPrompts(req, user.id);
-    logger.info('[deleteUserController] deleteUserPrompts result:', promptsDeleteRes);
+    logger.info(`[deleteUserController] deleteUserPrompts result: ${JSON.stringify(promptsDeleteRes)}`);
 
     const actionDeleteRes = await Action.deleteMany({ user: user.id });
-    logger.info('[deleteUserController] Action.deleteMany result:', actionDeleteRes);
+    logger.info(`[deleteUserController] Action.deleteMany result: ${JSON.stringify(actionDeleteRes)}`);
 
     const groupUpdateRes = await Group.updateMany(
       // remove user from all groups
