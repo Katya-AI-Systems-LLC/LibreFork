@@ -54,6 +54,12 @@ async function saveMessage(req, params, metadata) {
       user: req.user.id,
       messageId: params.newMessageId || params.messageId,
     };
+    logger.info('retentionMode:', req?.config?.interfaceConfig?.retentionMode);
+    logger.info('RetentionMode.ALL:', RetentionMode.ALL);
+    logger.info(
+      'Condition:',
+      req?.config?.interfaceConfig?.retentionMode === RetentionMode.ALL,
+    );
 
     if (
       req?.body?.isTemporary ||

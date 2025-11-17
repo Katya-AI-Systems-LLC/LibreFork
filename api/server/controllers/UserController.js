@@ -111,6 +111,9 @@ const deleteUserFiles = async (req) => {
 const deleteUserAgents = async (userId) => {
   try {
     const userAgents = await getAgents({ author: userId });
+    logger.info(`[deleteUserAgents] Found ${userAgents.length} agents for user ${userId}`);
+    logger.info(`[deleteUserAgents] Deleting agents for user ${userId}`);
+    logger.info(`[deleteUserAgents] User Agents: ${JSON.stringify(userAgents)}`);
     const promises = userAgents.map(async (agent) => {
       try {
         await deleteAgent({ id: agent.id, author: userId });
@@ -128,6 +131,13 @@ const deleteUserAgents = async (userId) => {
 const deleteUserPrompts = async (req, userId) => {
   try {
     const promptGroups = await getAllPromptGroups(req, { author: userId });
+    logger.info(`[deleteUserPrompts] Found ${promptGroups.length} prompt groups for user ${userId}`);
+    logger.info(`[deleteUserPrompts] Deleting prompt groups for user ${userId}`);
+    logger.info(
+      `[deleteUserPrompts] Prompt Groups: ${JSON.stringify(
+        promptGroups.map((group) => ({ id: group._id, name: group.name })),
+      )}`,
+    );
     const promises = promptGroups.map(async (group) => {
       try {
         await deletePromptGroup({ _id: group._id });
@@ -277,34 +287,74 @@ const deleteUserController = async (req, res) => {
   const { user } = req;
 
   try {
-    await deleteMessages({ user: user.id }); // delete user messages
-    await deleteAllUserSessions({ userId: user.id }); // delete user sessions
-    await Transaction.deleteMany({ user: user.id }); // delete user transactions
-    await deleteUserKey({ userId: user.id, all: true }); // delete user keys
-    await Balance.deleteMany({ user: user._id }); // delete user balances
-    await deletePresets(user.id); // delete user presets
+    const msgDeleteRes = await deleteMessages({ user: user.id });
+    logger.info('[deleteUserController] deleteMessages result:', msgDeleteRes);
+
+    const sessionDeleteRes = await deleteAllUserSessions({ userId: user.id });
+    logger.info('[deleteUserController] deleteAllUserSessions result:', sessionDeleteRes);
+
+    const txnDeleteRes = await Transaction.deleteMany({ user: user.id });
+    logger.info('[deleteUserController] Transaction.deleteMany result:', txnDeleteRes);
+
+    const keyDeleteRes = await deleteUserKey({ userId: user.id, all: true });
+    logger.info('[deleteUserController] deleteUserKey result:', keyDeleteRes);
+
+    const balanceDeleteRes = await Balance.deleteMany({ user: user._id });
+    logger.info('[deleteUserController] Balance.deleteMany result:', balanceDeleteRes);
+
+    const presetDeleteRes = await deletePresets(user.id);
+    logger.info('[deleteUserController] deletePresets result:', presetDeleteRes);
+
     try {
-      await deleteConvos(user.id); // delete user convos
+      const convoDeleteRes = await deleteConvos(user.id);
+      logger.info('[deleteUserController] deleteConvos result:', convoDeleteRes);
     } catch (error) {
       logger.error('[deleteUserController] Error deleting user convos, likely no convos', error);
     }
-    await deleteUserPluginAuth(user.id, null, true); // delete user plugin auth
-    await deleteUserById(user.id); // delete user
-    await deleteAllSharedLinks(user.id); // delete user shared links
-    await deleteUserFiles(req); // delete user files
-    await deleteFiles(null, user.id); // delete database files in case of orphaned files from previous steps
-    await deleteToolCalls(user.id); // delete user tool calls
-    await deleteUserAgents(user.id); // delete user agents
-    await Assistant.deleteMany({ user: user.id }); // delete user assistants
-    await ConversationTag.deleteMany({ user: user.id }); // delete user conversation tags
-    await MemoryEntry.deleteMany({ userId: user.id }); // delete user memory entries
-    await deleteUserPrompts(req, user.id); // delete user prompts
-    await Action.deleteMany({ user: user.id }); // delete user actions
-    await Group.updateMany(
+
+    const pluginAuthDeleteRes = await deleteUserPluginAuth(user.id, null, true);
+    logger.info('[deleteUserController] deleteUserPluginAuth result:', pluginAuthDeleteRes);
+
+    const userDeleteRes = await deleteUserById(user.id);
+    logger.info('[deleteUserController] deleteUserById result:', userDeleteRes);
+
+    const sharedLinksDeleteRes = await deleteAllSharedLinks(user.id);
+    logger.info('[deleteUserController] deleteAllSharedLinks result:', sharedLinksDeleteRes);
+
+    const userFilesDeleteRes = await deleteUserFiles(req);
+    logger.info('[deleteUserController] deleteUserFiles result:', userFilesDeleteRes);
+
+    const orphanedFilesDeleteRes = await deleteFiles(null, user.id);
+    logger.info('[deleteUserController] deleteFiles (orphaned) result:', orphanedFilesDeleteRes);
+
+    const toolCallsDeleteRes = await deleteToolCalls(user.id);
+    logger.info('[deleteUserController] deleteToolCalls result:', toolCallsDeleteRes);
+
+    const agentsDeleteRes = await deleteUserAgents(user.id);
+    logger.info('[deleteUserController] deleteUserAgents result:', agentsDeleteRes);
+
+    const assistantDeleteRes = await Assistant.deleteMany({ user: user.id });
+    logger.info('[deleteUserController] Assistant.deleteMany result:', assistantDeleteRes);
+
+    const tagDeleteRes = await ConversationTag.deleteMany({ user: user.id });
+    logger.info('[deleteUserController] ConversationTag.deleteMany result:', tagDeleteRes);
+
+    const memoryDeleteRes = await MemoryEntry.deleteMany({ userId: user.id });
+    logger.info('[deleteUserController] MemoryEntry.deleteMany result:', memoryDeleteRes);
+
+    const promptsDeleteRes = await deleteUserPrompts(req, user.id);
+    logger.info('[deleteUserController] deleteUserPrompts result:', promptsDeleteRes);
+
+    const actionDeleteRes = await Action.deleteMany({ user: user.id });
+    logger.info('[deleteUserController] Action.deleteMany result:', actionDeleteRes);
+
+    const groupUpdateRes = await Group.updateMany(
       // remove user from all groups
       { memberIds: user.id },
       { $pull: { memberIds: user.id } },
     );
+    logger.info('[deleteUserController] Group.updateMany result:', groupUpdateRes);
+
     logger.info(`User deleted account. Email: ${user.email} ID: ${user.id}`);
     res.status(200).send({ message: 'User deleted' });
   } catch (err) {

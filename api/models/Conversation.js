@@ -99,7 +99,9 @@ module.exports = {
       if (newConversationId) {
         update.conversationId = newConversationId;
       }
-
+      logger.info('retentionMode:', req?.config?.interfaceConfig?.retentionMode);
+      logger.info('RetentionMode.ALL:', RetentionMode.ALL);
+      logger.info('Condition:', req?.config?.interfaceConfig?.retentionMode === RetentionMode.ALL);
       if (
         req?.body?.isTemporary ||
         req?.config?.interfaceConfig.retentionMode === RetentionMode.ALL
